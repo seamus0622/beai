@@ -214,6 +214,7 @@ details.qx ul{margin:0;padding-left:1.2em;line-height:1.7}
 .iq form{background:#fff;border:1px solid var(--ink);width:min(440px,100%);max-height:100%;overflow-y:auto;padding:20px 22px 16px;box-shadow:0 10px 34px rgba(0,0,0,.18)}
 .iq h3{margin:0 0 4px;font-size:19px}
 .iq label{display:block;font-size:13px;color:var(--mute);margin:10px 0 0}
+.iq .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.iq fieldset.ck{border:0;padding:0;margin:10px 0 0;font-size:13px;color:var(--mute)}.iq fieldset.ck label{display:inline-flex;gap:4px;align-items:center;margin:4px 12px 0 0;color:var(--ink)}.iq .ck input,.iq .agr input{width:auto;display:inline;margin:0 4px 0 0}.iq .agr{display:flex;align-items:flex-start;color:var(--ink)}.iq select{display:block;width:100%;font:inherit;font-size:15px;padding:7px 9px;margin-top:3px;border:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink)}
 .iq input,.iq textarea{display:block;width:100%;font:inherit;font-size:15px;padding:7px 9px;margin-top:3px;border:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink)}
 .iq textarea{min-height:58px;resize:vertical}
 .iq .spec{font-size:13px;background:#f1f6f5;padding:8px 10px;margin:8px 0 0;word-break:break-all;line-height:1.5}
@@ -1101,18 +1102,50 @@ function cardV(){const sp=vSpec(),W=S.vw,Hh=S.vh,mob=MOB(),cmp=mob||innerHeight<
 /* 回本試算：（每月重報次數 × 12 × 每次時數 × 時薪 ＋ 每年退換貨）× 能省下的比例 */
 function roi(){const o=$('#roo');if(!o)return;const g=k=>+S.roi[k]||0,save=(g('a')*12*g('b')*g('c')+g('d'))*g('r')/100,e=g('e');
   o.innerHTML=save>0?`一年約省 <b>NT$ ${fmt(Math.round(save))}</b>${e>0?`，元件費用約 <b>${fmt(e/save*12,1)}</b> 個月回本`:'（填入元件費用，就算得出幾個月回本）'}`:'填入數字後自動計算'}
-/* 詢價單／樣品申請：CONTACT.email 有填就開寄信；還沒填（示範版）就把內容複製下來 */
+/* 詢價單／樣品申請
+   QUOTE_API 有填（池澗築需求單閘門的公開網址，例 https://xxxx.trycloudflare.com）→ 直接送進需求單：自動開案、派給 BIM 主管、先跑快速估價，客戶拿到案號和專屬連結（報價、合約會出現在那裡）。
+   沒填 → CONTACT.email 有填就開寄信，都沒填就複製內容。對外開放前要池澗築同意。 */
+const QUOTE_API='';
 let IQF=null;
 function iqClose(){const q=$('#iq');if(!q||q.hidden)return;q.hidden=true;q.innerHTML='';const f=IQF;IQF=null;if(f&&f.isConnected)f.focus()}
-function openIQ(mode,from){const q=$('#iq'),qt=mode==='quote',sp=vSpec(),n=Math.min(S.vn,vMaxN()),
-    T=qt?['向廠商詢價','這是買家看到的詢價單：送出時會附上規格碼、樘數和這組規格的連結。']:['寄型錄，先做一款免費樣品','留下聯絡方式；型錄 PDF 和斷面圖 DWG 請附在寄出的信裡。我們先做一款 1:1 樣品元件給你確認。'],
+const IQCAT=['鋁窗','門（含防火門）','帷幕牆','衛浴設備','燈具','空調／機電設備','家具','其他建材'];
+const iqSel=(n,o,v)=>`<select name="${n}">${o.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('')}</select>`;
+/* 依 LOD 與每款尺寸數，把款數分成簡單／中等／複雜，對齊池澗築估價的元件分級 */
+function iqMix(styles,sizes,lod){const c=lod==='LOD 400'||sizes>8?'complex':lod==='LOD 350'||sizes>3?'medium':'simple',m={simple:0,medium:0,complex:0};m[c]=styles;return m}
+const iqB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=no;r.readAsDataURL(f)});
+function openIQ(mode,from){const q=$('#iq'),qt=mode==='quote',sp=vSpec(),n=Math.min(S.vn,vMaxN()),api=!!QUOTE_API,
+    T=qt?['向廠商詢價','這是買家看到的詢價單：送出時會附上規格碼、樘數和這組規格的連結。']:['寄型錄，先做一款免費樣品',api?'填好下面的資料、附上型錄和斷面圖，送出後會直接開案並先估價，你會拿到案號和專屬連結，報價會出現在那裡。':'留下聯絡方式；型錄 PDF 和斷面圖 DWG 請附在寄出的信裡。我們先做一款 1:1 樣品元件給你確認。'],
     ct=[CONTACT.email&&`Email：<a href="mailto:${CONTACT.email}">${CONTACT.email}</a>`,CONTACT.line&&`LINE：${CONTACT.line}`,CONTACT.tel&&`電話：${CONTACT.tel}`].filter(Boolean).join('　');
   IQF=from||null;
-  q.innerHTML=`<form><h3 id="iqh">${T[0]}</h3><p class="hint">${T[1]}</p>${qt?`<p class="spec">規格碼 ${sp.code}・${n} 樘${S.vp?'':`・參考價 NT$ ${fmt(sp.price*n)}`}</p>`:''}<label>公司／姓名<input name="who" required autocomplete="organization"></label><label>電話或 Email<input name="how" required autocomplete="email"></label><label>${qt?'專案名稱和地點':'產品類別和大約款數'}<input name="what"></label><label>備註<textarea name="note"></textarea></label><p class="note2">${ct||'示範版還沒有設定收件信箱：按下去會先把內容複製起來。'}</p><p class="msg" id="iqm" aria-live="polite"></p><div class="row"><button type="button" class="btn" id="iqx">取消</button><button type="submit" class="btn teal">${CONTACT.email?'寄出':'複製內容'}</button></div></form>`;
-  q.hidden=false;const f=q.querySelector('form');f.who.focus();
+  const who=`<label>公司名稱<input name="co" required autocomplete="organization"></label><label>聯絡人<input name="who" required autocomplete="name"></label><div class="g2"><label>電話<input name="tel" autocomplete="tel" inputmode="tel"></label><label>Email<input name="mail" type="email" autocomplete="email"></label></div><label>LINE ID（選填）<input name="lid"></label>`;
+  const vend=`<div class="g2"><label>產品類別${iqSel('cat',IQCAT,'鋁窗')}</label><label>款數（系列×型號）<input name="styles" type="number" min="1" max="999" value="1" required></label></div>
+   <div class="g2"><label>每款尺寸數<input name="sizes" type="number" min="1" max="99" value="3"></label><label>顏色／玻璃等選項數<input name="opts" type="number" min="0" max="99" value="2"></label></div>
+   <div class="g2"><label>精細度${iqSel('lod',['LOD 300','LOD 350','LOD 400'],'LOD 300')}</label><label>Revit 版本${iqSel('rv',['2022','2023','2024','2025','2026'],'2024')}</label></div>
+   <div class="g2"><label>用途${iqSel('use',['民間案（可帶品牌）','公共工程（要性能規格版）','兩種都要'],'兩種都要')}</label><label>希望交期<input name="due" type="date"></label></div>
+   <fieldset class="ck"><legend>要交付</legend>${['Revit 元件（.rfa）','線上選配頁','碳排參數','2D 詳圖'].map((x,i)=>`<label><input type="checkbox" name="dv" value="${x}"${i<2?' checked':''}>${x}</label>`).join('')}</fieldset>
+   ${api?'<label>型錄、斷面圖（PDF、DWG、DXF、RFA、ZIP，最多 8 個，每個 15 MB 內）<input name="files" type="file" multiple accept=".pdf,.dwg,.dxf,.rfa,.zip,.jpg,.jpeg,.png"></label>':''}`;
+  const quote=`<label>專案名稱和地點<input name="what"></label>`;
+  const agree=api?'<label class="agr"><input type="checkbox" name="agree" required>我同意池澗築為了估價與聯絡使用以上資料</label>':'';
+  q.innerHTML=`<form><h3 id="iqh">${T[0]}</h3><p class="hint">${T[1]}</p>${qt?`<p class="spec">規格碼 ${sp.code}・${n} 樘${S.vp?'':`・參考價 NT$ ${fmt(sp.price*n)}`}</p>`:''}${who}${qt?quote:vend}<label>備註<textarea name="note"></textarea></label>${agree}<p class="note2">${api?'送出後會直接進池澗築需求單。':ct||'示範版還沒有設定收件信箱：按下去會先把內容複製起來。'}</p><p class="msg" id="iqm" aria-live="polite"></p><div class="row"><button type="button" class="btn" id="iqx">取消</button><button type="submit" class="btn teal" id="iqs">${api?'送出':CONTACT.email?'寄出':'複製內容'}</button></div></form>`;
+  q.hidden=false;const f=q.querySelector('form');f.co.focus();
   $('#iqx').onclick=iqClose;q.onclick=e=>{if(e.target===q)iqClose()};
-  q.onkeydown=e=>{if(e.key!=='Tab')return;const F=[...q.querySelectorAll('input,textarea,button,a[href]')],a=F[0],z=F[F.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}};
-  f.onsubmit=e=>{e.preventDefault();const m=$('#iqm'),body=[T[0],qt?`規格碼：${sp.code}（${n} 樘）`:'',qt?`連結：${location.href}`:'',`公司／姓名：${f.who.value}`,`聯絡：${f.how.value}`,`${qt?'專案':'產品'}：${f.what.value}`,`備註：${f.note.value}`].filter(Boolean).join('\n');
+  q.onkeydown=e=>{if(e.key!=='Tab')return;const F=[...q.querySelectorAll('input,select,textarea,button,a[href]')],a=F[0],z=F[F.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}};
+  f.onsubmit=async e=>{e.preventDefault();const m=$('#iqm'),v=k=>(f[k]&&f[k].value||'').trim();
+    if(!v('tel')&&!v('mail')&&!v('lid')){m.textContent='電話、Email、LINE 至少留一種。';return}
+    const dv=[...f.querySelectorAll('[name=dv]:checked')].map(x=>x.value);
+    const spec=qt?{規格碼:sp.code,樘數:String(n),連結:location.href}:{產品類別:v('cat'),款數:v('styles'),每款尺寸數:v('sizes'),選項數:v('opts'),精細度:v('lod'),Revit版本:v('rv'),用途:v('use'),希望交期:v('due')||'未定',要交付:dv.join('、')};
+    const body=[T[0],`公司：${v('co')}`,`聯絡人：${v('who')}`,`電話：${v('tel')}`,`Email：${v('mail')}`,v('lid')&&`LINE：${v('lid')}`,...Object.entries(spec).map(([k,x])=>`${k}：${x}`),qt?`專案：${v('what')}`:'',`備註：${v('note')}`].filter(Boolean).join('\n');
+    if(api){const b=$('#iqs');b.disabled=true;m.textContent='送出中…';
+      try{const fs=[...(f.files&&f.files.files||[])].slice(0,8);if(fs.some(x=>x.size>15e6))throw new Error('有檔案超過 15 MB');
+        const files=await Promise.all(fs.map(async x=>({name:x.name,data:await iqB64(x)})));
+        const st=+v('styles')||1,payload={line:qt?'other':'fam',source:qt?'BEAI 詢價單':'BEAI 樣品申請',company:v('co'),name:v('who'),phone:v('tel'),email:v('mail'),lineId:v('lid'),agree:true,spec,message:body,files,
+          products:qt?[{name:sp.code,qty:n,link:location.href,note:v('what')}]:[{name:v('cat'),qty:st,size:`每款 ${v('sizes')} 種尺寸`,note:`${v('lod')}・Revit ${v('rv')}・${v('use')}・選項 ${v('opts')}`}],
+          ...(qt?{}:{fam:iqMix(st,+v('sizes')||1,v('lod'))})};
+        const r=await fetch(QUOTE_API.replace(/\/$/,'')+'/api/deal/portal/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)}),j=await r.json().catch(()=>({}));
+        if(!r.ok||!j.id)throw new Error(j.error||('HTTP '+r.status));
+        const link=`${QUOTE_API.replace(/\/$/,'')}/arch/portal.html?d=${encodeURIComponent(j.id)}&t=${encodeURIComponent(j.t)}`;
+        f.innerHTML=`<h3 id="iqh">已收到，案號 ${String(j.id).replace(/[^\w-]/g,"")}</h3><p>我們已經開案並先做估價，報價和合約會放在你的專屬連結，也會用你留的方式聯絡你。</p><p class="spec"><a href="${link}" target="_blank" rel="noopener">打開專屬連結</a></p><p class="note2">請把這個連結存起來，它就是你看報價、簽約的入口，不要轉給別人。</p><div class="row"><button type="button" class="btn teal" id="iqx">完成</button></div>`;$('#iqx').onclick=iqClose;
+      }catch(err){m.textContent='送出失敗：'+(err.message||err)+'。可以改用 Email 聯絡我們。';b.disabled=false}return}
     if(CONTACT.email){location.href=`mailto:${CONTACT.email}?subject=${encodeURIComponent('BEAI '+T[0])}&body=${encodeURIComponent(body)}`;m.textContent='已開啟寄信程式，寄出後就完成。';return}
     const show=()=>{m.textContent='這個瀏覽器不能自動複製，請手動複製下面的內容：\n\n'+body};
     try{navigator.clipboard.writeText(body).then(()=>{m.textContent='已複製內容（示範版還沒有設定收件信箱）。'},show)}catch(err){show()}}}
