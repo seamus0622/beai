@@ -560,6 +560,9 @@ const MEPC={e:[0xef7d00,'電力'],l:[0x7c5cc4,'弱電／網路'],c:[0x1f78d1,'�
 /* 平常畫面看到的是真的管子顏色：不鏽鋼、PVC 灰、瓦斯管黃、冷媒管保溫黑 */
 const REALC={e:0xaab0b4,l:0xbfc3c6,c:0xa9b4bc,h:0xd8dad6,s:0x8d969b,w:0x8d969b,v:0x8d969b,u:0xe2572b,r:0x8d969b,g:0xe0b800,f:0x2e3032,k:0xd6dad6,x:0xc4cace};
 const MP=R?{Px:(()=>{const m=FM(0x8fa5b8,.13);m.depthWrite=false;return m})(),PxL:LM(0x2c4a63,.7),Pf:FM(0x6d7a85,.45),Wd:FM(0xc79c6e),Ch:FM(0xf7f6f2),Dv:FM(0xf5f5f2),Dg:FM(0x9aa1a7),Dk:FM(0x40464b),Ss:FM(0xc9cfd4),Rd:FM(0xc8402e)}:{};if(R)for(const k in MEPC)MP[k]=FM(MEPC[k][0]);
+/* 結構配筋：每一類鋼筋一個顏色（只在「結構配筋」畫面出現）；RBM.G 是半透明的 RC 實體 */
+const RCC={s:[0x2f6fb3,'樓板筋'],w:[0xc0561f,'牆筋'],c:[0xb1122a,'柱梁主筋'],t:[0xe59a00,'柱梁箍筋'],b:[0x7446c2,'暗梁'],o:[0x1a9a63,'開口補強筋'],v:[0x3a4046,'預埋套管']};
+const RBM=R?{G:(()=>{const m=FM(0x7d8a96,.1);m.depthWrite=false;return m})(),GL:LM(0x3c4650,.35)}:{};if(R)for(const k in RCC)RBM[k]=FM(RCC[k][0]);
 const CLIP=R?[new T3.Plane(new T3.Vector3(0,0,-1),ZS-.05),new T3.Plane(new T3.Vector3(0,0,1),-(Z0-.35))]:[],CLIP3=R?[new T3.Plane(new T3.Vector3(0,0,-1),ZS+.35),new T3.Plane(new T3.Vector3(0,0,1),-(Z0-.35)),new T3.Plane(new T3.Vector3(0,1,0),3.9),new T3.Plane(new T3.Vector3(0,-1,0),-2.1)]:[];
 const CLIPM=R?Object.values(M).concat(Object.values(MP)):[];if(R)for(const x of CLIPM){x.clipShadows=true;if(!x.clippingPlanes)x.clippingPlanes=[]}if(R)for(const k of['gl','ceil','ceilT','ctxf'])M[k].depthWrite=false;
 /* 兩個面貼在同一位置時會互搶而閃爍：材質分 8 級，每級給不同的固定深度偏移（約 0.15 mm 一級），重疊時固定由表面材在上、結構在下 */
@@ -823,7 +826,7 @@ function buildMEP(){
   P('l',.009,[-1.55,-5.9,-1.0],[-1.55,-5.9,-.45],[-1.55,.25,-.45],[-2.04,.25,-.45],[-2.04,.25,1.45]);
   P('l',.009,[-2.04,.3,1.9],[-2.04,.3,9.5]);
   P('l',.008,[-2.04,.3,1.45],[-2.04,.3,.45],[-2.04,4.42,.45],[-.3,4.42,.45]);pl(0,'B',4.35,-.3,.45);
-  P('l',.008,[-2.04,.3,3.25],[-1.97,.3,3.25],[-1.97,-.84,3.25],[1.62,-.84,3.25],[1.62,-.84,1.4]);pl(0,'B',-.9,1.62,1.4,1);
+  /* 這支弱電管埋在 2F 樓板裡：高度壓在上層筋和暗梁筋下面 */P('l',.008,[-2.04,.3,3.22],[-1.97,.3,3.22],[-1.97,-.84,3.22],[1.62,-.84,3.22],[1.62,-.84,1.4]);pl(0,'B',-.9,1.62,1.4,1);
   P('l',.008,[-2.04,.3,6.2],[-1.97,.3,6.2],[-1.97,-1.6,6.2],[-2.04,-1.6,6.2],[-2.04,-1.6,3.6]);pl(1,'W',-1.95,-1.6,3.6);
   P('l',.008,[-2.04,.3,9.62],[.1,.3,9.62],[.1,-1.3,9.62],[1.97,-1.3,9.62],[1.97,-1.3,6.9]);pl(2,'E',1.95,-1.3,6.9);
 
@@ -935,7 +938,7 @@ function buildMEP(){
 
   /* ===== 雨水：簷溝→落水管→露臺截水溝→雨水立管→車道截水溝，不接污水 ===== */
   bx(4,'Ss',-2.2,-2.99,12.95,2.2,-2.86,13.06);cy(3,'Ss',1.9,-2.93,9.97,12.95,.04,12);
-  P('r',.05,[1.8,-3.05,9.85],[1.8,-3.35,9.83],[1.8,-3.35,-.22],[1.8,-4.2,-.27]);P('r',.05,[1.5,-4.49,-.4],[1.5,-5.24,-.45]);P('r',.06,[1.8,-3.35,.27],[1.8,-3.35,.39]);P('r',.045,[1.8,-3.35,.33],[1.66,-3.35,.33]);bx(0,'Dk',1.65,-3.41,.27,1.665,-3.29,.39);
+  /* 露臺截水溝的落水直接穿樓板（預埋套管），到 3F 天花裡才橫移到雨水立管；不在樓板裡橫走 */P('r',.05,[1.8,-3.05,9.85],[1.8,-3.05,9.56],[1.8,-3.35,9.55],[1.8,-3.35,-.22],[1.8,-4.2,-.27]);P('r',.05,[1.5,-4.49,-.4],[1.5,-5.24,-.45]);P('r',.06,[1.8,-3.35,.27],[1.8,-3.35,.39]);P('r',.045,[1.8,-3.35,.33],[1.66,-3.35,.33]);bx(0,'Dk',1.65,-3.41,.27,1.665,-3.29,.39);
 
   /* ===== 2F 客用廁所：馬桶、洗手台的排水走背板接污水立管（同層排水，不穿樓板），離立管約 2.3 m，由立管通氣；
      沒有窗，裝抽風機，風管走天花排到前面街道（設計施工編第 43 條：浴廁可用機械通風代替開窗） ===== */
@@ -1005,6 +1008,153 @@ function buildMEP(){
   const PSG=new GB(),PSF=new GB();{const x0=-1.95,x1=-1.55,y0=3.6,y1=4.35,za=zr(y0)-.16,zb=zr(y1)-.16;
     PSG.hexa([[x0,y0,0],[x1,y0,0],[x1,y1,0],[x0,y1,0],[x0,y0,za],[x1,y0,za],[x1,y1,zb],[x0,y1,zb]]);for(const zf of[z1,z2,z3])PSF.box(x0+.004,y0+.004,zf-.15,x1-.004,y1-.004,zf-.1)}
   return{sys:Object.entries(SY),under:Object.entries(SYU),site:Object.entries(SITE),dev:DV,paths:PATHS,ps:PSG,psf:PSF}}
+/* ---------- 結構配筋（初步）：RC 樓板、牆、柱、梁、暗梁裡的鋼筋 ----------
+   依「建築物混凝土結構設計規範」（113 年施行）的最小鋼筋量和初估排的，不是結構計算的結果：
+   - 樓板 25 cm（單向板，短向跨 3.9 m）：上下層短向 #4@200、長向 #3@250；保護層量到暗梁箍筋外緣（板筋再往裡一個 #3）：室內 2 cm，後陽台板面、車庫／陽台上方板底 4 cm，露臺板面 6.5 cm（截水溝凹 2.5 cm）
+   - 牆 15 cm：單層雙向，直筋 #4@200、橫筋 #3@150（鋼筋比 ≥ 0.0025、間距 ≤ 45 cm）；直筋每層在樓板上搭接 65 cm
+   - 開口：每邊 #5（短向牆 2 支）伸過角 60 cm，四角各一支 #4 斜筋
+   - 車庫口柱 30×30：6-#6、箍筋 #3@100＋繫筋；門型梁 25×65：上下各 3-#5、箍筋 #3@100／150
+   - 暗梁（板厚內 40×25）：樓梯口兩側上下各 4-#4、箍筋 #3@100；其餘上下各 3-#4、箍筋 #3@150
+   - 穿樓板、穿牆的管線（取 buildMEP 的中心線）留套管，鋼筋整支平移閃開、不切斷；管道間處樓板留開口，四周補強
+   西側 2F、3F 外觀是木板的那一段，當成 RC 牆加木板飾面；4F 西側、前後牆和屋頂是木構造，沒有鋼筋。
+   沒有做：基礎、耐震分析；牆內、板內的電線管沒有逐支對。 */
+const RKG={3:.56,4:.994,5:1.56,6:2.25};
+function buildRebar(paths){
+  const D={3:.00953,4:.0127,5:.0159,6:.0191},GS={},LEN={3:0,4:0,5:0,6:0},BARS=[],SLV=[],SOL=[];let VOL=0;
+  const gb=k=>GS[k]||(GS[k]=new GB()),zf=k=>k*H,val=(f,x)=>typeof f==='function'?f(x):f,PSO={x0:-1.95,x1:-1.65,y0:3.62,y1:4.35};
+  /* 一支直鋼筋：ax=0/1/2 沿 x/y/z，p 是起點（斷面中心），L 可以是負的 */
+  const bar=(k,n,ax,p,L)=>{if(Math.abs(L)<.02)return;const q=p.slice();if(L<0){q[ax]+=L;L=-L}const d=D[n]/2,a=[q[0]-d,q[1]-d,q[2]-d],b=[q[0]+d,q[1]+d,q[2]+d];a[ax]=q[ax];b[ax]=q[ax]+L;
+    gb(k).box(a[0],a[1],a[2],b[0],b[1],b[2]);LEN[n]+=L;const v=[0,0,0];v[ax]=L;BARS.push([k,n,q[0],q[1],q[2],v[0],v[1],v[2]])};
+  /* 斜向鋼筋 */
+  const dbar=(k,n,a,b)=>{const v=v3.s(b,a),L=v3.l(v),u=v3.m(v,1/L),e=v3.n(v3.x(u,Math.abs(u[2])<.9?[0,0,1]:[1,0,0])),f=v3.x(u,e),h=D[n]/2,c=(P,s,t)=>[P[0]+(s*e[0]+t*f[0])*h,P[1]+(s*e[1]+t*f[1])*h,P[2]+(s*e[2]+t*f[2])*h];
+    gb(k).hexa([c(a,-1,-1),c(a,1,-1),c(a,1,1),c(a,-1,1),c(b,-1,-1),c(b,1,-1),c(b,1,1),c(b,-1,1)]);LEN[n]+=L;BARS.push([k,n,a[0],a[1],a[2],v[0],v[1],v[2]])};
+  /* 兩線段的最近距離 */
+  const segD=(p1,q1,p2,q2)=>{const d1=v3.s(q1,p1),d2=v3.s(q2,p2),r=v3.s(p1,p2),a=v3.d(d1,d1),e=v3.d(d2,d2),f=v3.d(d2,r),cl=x=>Math.min(1,Math.max(0,x));let s=0,t=0;
+    if(a>1e-12||e>1e-12){if(a<=1e-12)t=cl(f/e);else{const c=v3.d(d1,r);if(e<=1e-12)s=cl(-c/a);else{const b=v3.d(d1,d2),den=a*e-b*b;s=den>1e-12?cl((b*f-c*e)/den):0;t=(b*s+f)/e;if(t<0){t=0;s=cl(-c/a)}else if(t>1){t=1;s=cl((b-c)/a)}}}}
+    return v3.l(v3.s(v3.a(p1,v3.m(d1,s)),v3.a(p2,v3.m(d2,t))))};
+  /* 管線中心線拆成線段；crossAt：穿過 ax=c 這個平面的點（full：同一段管子穿過整個厚度 ±t，容許兩端各少 6 cm） */
+  const SEG=[];for(const q of paths)for(let i=0;i+1<q.pts.length;i++)SEG.push({a:q.pts[i],b:q.pts[i+1],r:q.r,k:q.k});
+  const crossAt=(ax,c,t)=>{const o=[];for(const s of SEG){const da=s.a[ax]-c,db=s.b[ax]-c;if(da*db>=0)continue;const f=da/(da-db);
+    o.push({p:[0,1,2].map(i=>s.a[i]+(s.b[i]-s.a[i])*f),r:s.r,k:s.k,full:Math.min(s.a[ax],s.b[ax])<c-t+.06&&Math.max(s.a[ax],s.b[ax])>c+t-.06})}return o};
+
+  /* 彎鉤：碰到管線（電線管除外），或彎進樓板開口（樓梯口、管道間、挑空）裡，就不彎 */
+  const hitPipe=(a,b,rad)=>SEG.some(s=>{if('el'.includes(s.k))return false;const m=s.r+rad;for(let i=0;i<3;i++)if(Math.max(s.a[i],s.b[i])<Math.min(a[i],b[i])-m||Math.min(s.a[i],s.b[i])>Math.max(a[i],b[i])+m)return false;return segD(a,b,s.a,s.b)<m}),
+    inHole=P=>[1,2,3].some(k=>P[2]>zf(k)-.25&&P[2]<zf(k)&&[HOLE,PSO].concat(k===2?[VOID]:[]).some(h=>P[0]>h.x0-.02&&P[0]<h.x1+.02&&P[1]>h.y0-.02&&P[1]<h.y1+.02)),
+    hook=(k,n,ax,p,L)=>{const e=p.slice();e[ax]+=L;if(!inHole(e)&&!hitPipe(p,e,D[n]/2+.004))bar(k,n,ax,p,L)};
+  /* 平面上的一排平行鋼筋。o.A=[沿筋方向的軸, 排列方向的軸, 法線軸]；p0..p1 每 sp 一支；a0、a1 是鋼筋兩端（可為位置的函式）；
+     cuts=[沿筋 0, 沿筋 1, 位置 0, 位置 1]（開口：切斷）；circ=[沿筋, 位置, 半徑]（套管：整支平移閃開，最多 8.5 cm，閃不開才切斷）；
+     skip=[位置 0, 位置 1]（暗梁帶：不放）；h0、h1 是兩端彎鉤 [軸, 長度] */
+  const mat=o=>{const[al,ap,aw]=o.A,clr=.012+D[o.n]/2;
+    for(let s=o.p0;s<=o.p1+1e-6;s+=o.sp){let pos=s+(o.off||0);if(o.skip&&o.skip.some(r=>pos>r[0]-1e-6&&pos<r[1]+1e-6))continue;
+      const a0=val(o.a0,pos),a1=val(o.a1,pos);if(!(a1-a0>=.3))continue;const cuts=(o.cuts||[]).slice(),h0=val(o.h0,pos),h1=val(o.h1,pos);
+      if(o.circ&&o.circ.length){const C=o.circ.filter(c=>c[0]>a0&&c[0]<a1&&!cuts.some(q=>c[0]>q[0]&&c[0]<q[1]&&c[1]>q[2]&&c[1]<q[3])),bad=q=>C.some(c=>Math.abs(q-c[1])<c[2]+clr-1e-6);
+        if(bad(pos)){const cand=[];for(const c of C)cand.push(c[1]+c[2]+clr,c[1]-c[2]-clr);cand.sort((x,y)=>Math.abs(x-pos)-Math.abs(y-pos));const q=cand.find(q=>Math.abs(q-pos)<=.085&&!bad(q));
+          if(q!=null)pos=q;else for(const c of C)if(Math.abs(pos-c[1])<c[2]+clr)cuts.push([c[0]-c[2]-clr,c[0]+c[2]+clr,-1e9,1e9])}}
+      let segs=[[a0,a1,h0,h1]];
+      for(const c of cuts){if(pos<c[2]||pos>c[3])continue;const nx=[];for(const g of segs){if(c[1]<=g[0]||c[0]>=g[1]){nx.push(g);continue}if(c[0]>g[0])nx.push([g[0],c[0],g[2],null]);if(c[1]<g[1])nx.push([c[1],g[1],null,g[3]])}segs=nx}
+      const w=val(o.w,pos);for(const g of segs){if(g[1]-g[0]<.3)continue;const p=[0,0,0];p[al]=g[0];p[ap]=pos;p[aw]=w;bar(o.k,o.n,al,p,g[1]-g[0]);
+        if(g[2])hook(o.k,o.n,g[2][0],p,g[2][1]);if(g[3]){const q=p.slice();q[al]=g[1];hook(o.k,o.n,g[3][0],q,g[3][1])}}}};
+  /* 箍筋：沿 ax 每 sp 一圈（sp 可為位置的函式）；r1、r2 是箍筋中心線在 b1、b2 兩軸的範圍；碰到管線就前後挪 3～5 cm */
+  const stir=(k,ax,a0,a1,sp,b1,r1,b2,r2)=>{const lo=[0,0,0],hi=[0,0,0];lo[ax]=a0-.1;hi[ax]=a1+.1;lo[b1]=r1[0]-.1;hi[b1]=r1[1]+.1;lo[b2]=r2[0]-.1;hi[b2]=r2[1]+.1;
+    const near=SEG.filter(s=>[0,1,2].every(i=>Math.max(s.a[i],s.b[i])>lo[i]&&Math.min(s.a[i],s.b[i])<hi[i])),
+      legs=t=>{const P=(u,v)=>{const p=[0,0,0];p[ax]=t;p[b1]=u;p[b2]=v;return p};return[[P(r1[0],r2[0]),P(r1[1],r2[0])],[P(r1[0],r2[1]),P(r1[1],r2[1])],[P(r1[0],r2[0]),P(r1[0],r2[1])],[P(r1[1],r2[0]),P(r1[1],r2[1])]]},
+      hit=t=>near.length>0&&legs(t).some(l=>near.some(s=>segD(l[0],l[1],s.a,s.b)<s.r+.01));
+    for(let s=a0;s<=a1+1e-6;s+=val(sp,s)){let t=s;if(hit(t)){const c=[.03,-.03,.05,-.05].find(d=>!hit(s+d));if(c==null)continue;t=s+c}
+      const L=legs(t);bar(k,3,b1,L[0][0],r1[1]-r1[0]);bar(k,3,b1,L[1][0],r1[1]-r1[0]);bar(k,3,b2,L[2][0],r2[1]-r2[0]);bar(k,3,b2,L[3][0],r2[1]-r2[0])}};
+  /* 梁或暗梁：沿 ax（0 或 1），[a0,a1]；寬度方向 [c0,c1]；高度 [z0,z1]；cov 是到箍筋外緣的保護層 */
+  const beam=(ax,a0,a1,c0,c1,z0,z1,o)=>{const b=1-ax,cov=o.cov||.02,ds=D[3],dm=D[o.n],y0=c0+cov+ds/2,y1=c1-cov-ds/2,zb=z0+(o.cb||cov)+ds/2,zt=z1-(o.ct||cov)-ds/2,kL=o.kL||'b',kS=o.kS||'b';
+    for(const[cnt,z,hz]of[[o.top,zt-ds/2-dm/2,-1],[o.bot,zb+ds/2+dm/2,1]])for(let i=0;i<cnt;i++){const p=[0,0,0];p[ax]=a0;p[b]=o.pos?o.pos[i]:y0+ds/2+dm/2+(y1-y0-ds-dm)*(cnt>1?i/(cnt-1):.5);p[2]=z;bar(kL,o.n,ax,p,a1-a0);const hl=hz>0&&o.hookB!=null?o.hookB:o.hook;
+      if(hl){hook(kL,o.n,2,p,hz*hl);const q=p.slice();q[ax]=a1;hook(kL,o.n,2,q,hz*hl)}}
+    stir(kS,ax,o.s0!=null?o.s0:a0+.1,o.s1!=null?o.s1:a1-.1,o.sp,b,[y0,y1],2,[zb,zt])};
+  /* 牆開口補強：A=[水平軸, 垂直軸, 法線軸]，w0 牆中心，inS 室內側（±1）；每邊 nJ 支 #5 伸過開口角 60 cm，四角各一支 #4 斜筋（長 1 m） */
+  const trim=(A,w0,inS,o,lim,nJ,ops)=>{const[au,av,aw]=A,oth=(ops||[]).filter(q=>q!==o),inO=(u,v)=>oth.some(q=>u>q.a-.04&&u<q.b+.04&&v>q.zb-.04&&v<q.zt+.04),w5=w0+inS*.0143,w4=w0+inS*.0445,P=(u,v,w)=>{const p=[0,0,0];p[au]=u;p[av]=v;p[aw]=w;return p},cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+    for(let i=0;i<nJ;i++)for(const u of[o.a-.06-i*.05,o.b+.06+i*.05]){if(u<lim.u0+.03||u>lim.u1-.03)continue;let a=cl(o.zb-.6,lim.v0,lim.v1),b=cl(o.zt+.6,lim.v0,lim.v1);for(const q of oth)if(u>q.a-.04&&u<q.b+.04){if(q.zb>=o.zt)b=Math.min(b,q.zb-.05);if(q.zt<=o.zb)a=Math.max(a,q.zt+.05)}bar('o',5,av,P(u,a,w5),b-a)}
+    for(const[v,ok]of[[o.zt+.06,o.zt<lim.v1-.15],[o.zb-.06,o.zb>lim.v0+.35]]){if(!ok)continue;let a=cl(o.a-.6,lim.u0+.04,lim.u1-.04),b=cl(o.b+.6,lim.u0+.04,lim.u1-.04);for(const q of oth)if(v>q.zb-.04&&v<q.zt+.04){if(q.a>=o.b)b=Math.min(b,q.a-.05);if(q.b<=o.a)a=Math.max(a,q.b+.05)}bar('o',5,au,P(a,v,w5+inS*.0159),b-a)}
+    for(const[u,v,su,sv]of[[o.a,o.zb,-1,-1],[o.b,o.zb,1,-1],[o.a,o.zt,-1,1],[o.b,o.zt,1,1]]){const cu=u+su*.12,cv=v+sv*.12,a=[cu-su*.35,cv+sv*.35],b=[cu+su*.35,cv-sv*.35];
+      if([a,b].every(q=>q[0]>lim.u0+.05&&q[0]<lim.u1-.05&&q[1]>lim.v0+.25&&q[1]<lim.v1-.05)&&![a,b,[cu,cv]].some(q=>inO(q[0],q[1])))dbar('o',4,P(a[0],a[1],w4),P(b[0],b[1],w4))}};
+  /* RC 實體（半透明顯示、算混凝土體積、檢查用） */
+  const sol=(x0,y0,z0,x1,y1,z1)=>{if(x1-x0<.001||y1-y0<.001||z1-z0<.001)return;SOL.push([x0,y0,z0,x1,y1,z1]);VOL+=(x1-x0)*(y1-y0)*(z1-z0);gb('G').box(x0,y0,z0,x1,y1,z1)};
+  const wsol=(alongY,c0,c1,u0,u1,z0,z1,ops)=>{let cur=u0;const pc=(a,b,za,zb)=>alongY?sol(c0,a,za,c1,b,zb):sol(a,c0,za,b,c1,zb);
+    for(const o of ops.slice().sort((p,q)=>p.a-q.a)){pc(cur,o.a,z0,z1);pc(o.a,o.b,z0,o.zb);pc(o.a,o.b,o.zt,z1);cur=o.b}pc(cur,u1,z0,z1)};
+
+  /* ===== 樓板（2F、3F、4F）===== */
+  const D3=D[3],D4=D[4],grid=(g0,sp,lo)=>g0+Math.ceil((lo-g0)/sp-1e-9)*sp;
+  /* skip：暗梁、梁的範圍（不放短向板筋）；bot/top：板底、板面保護層分區 [y0,y1,保護層]；cutY：沿 y 的暗梁（長向板筋讓開） */
+  const SL={1:{y:[-4.5,4.5],skip:[[-4.5,-4.25],[-.75,-.35],[1.85,2.25],[3.2,3.6]],bot:[[-4.5,-.9,.04],[-.9,4.5,.02]],top:[[-4.5,3.6,.02],[3.6,4.5,.04]],cutY:[[-3.6,-.5,-2.1,-1.54]]},
+            2:{y:[-4.5,4.5],skip:[[-4.5,-4.2],[-3.2,-2.8],[-.75,-.35],[1.85,2.25]],bot:[[-4.5,3.6,.02],[3.6,4.5,.04]],top:[[-4.5,4.5,.02]],cutY:[]},
+            3:{y:[-4.2,4.5],skip:[[-4.2,-3.8],[-.75,-.35],[1.85,2.25]],bot:[[-4.2,4.5,.02]],top:[[-4.2,-2.4,.065],[-2.4,4.5,.02]],cutY:[]}};
+  const cov=(Z,y)=>{for(const z of Z)if(y>=z[0]-1e-6&&y<z[1]+1e-6)return z[2];return .02};
+  /* 長向板筋分區：保護層大的那一區多伸 50 cm 到隔壁搭接 */
+  const zones=Z=>Z.map((z,i)=>{let a=z[0],b=z[1];if(i>0&&z[2]>Z[i-1][2])a-=.5;if(i<Z.length-1&&z[2]>Z[i+1][2])b+=.5;return[a,b,z[2],i===0,i===Z.length-1]});
+  for(const k of[1,2,3]){const c=SL[k],zt=zf(k),zb=zt-.25,[ya,yb]=c.y,holes=[HOLE,PSO].concat(k===2?[VOID]:[]),inH=p=>holes.some(h=>p[0]>h.x0&&p[0]<h.x1&&p[1]>h.y0&&p[1]<h.y1);
+    /* 實體 */{let rs=[{x0:-BX,x1:BX,y0:ya,y1:yb}];for(const h of holes)rs=rs.flatMap(r=>rdiff(r,h));for(const r of rs)sol(r.x0,r.y0,zb,r.x1,r.y1,zt)}
+    /* 穿過這片樓板鋼筋層的管線 */const C=[],seen={};
+    for(const zc of[zt-.125,zb+.035,zt-.035])for(const o of crossAt(2,zc,.125)){const p=o.p;if(Math.abs(p[0])>1.95||p[1]<ya||p[1]>yb||inH(p))continue;const key=Math.round(p[0]*200)+'_'+Math.round(p[1]*200);if(seen[key])continue;seen[key]=1;C.push(o);
+      if(zc===zt-.125&&o.full&&!'el'.includes(o.k))SLV.push([2,p,o.r+.01,zb,zt+.03])}
+    const cutsX=holes.map(h=>[h.x0-.04,h.x1+.04,h.y0-.04,h.y1+.04]),cutsY=holes.map(h=>[h.y0-.04,h.y1+.04,h.x0-.04,h.x1+.04]).concat(c.cutY,[[-.72,2.22,-.21,.21]]);
+    for(const[Z,bot]of[[c.bot,1],[c.top,0]]){
+      /* 短向（沿 x）#4@200：上下層錯開半格，兩端 90° 彎鉤錨進牆 */
+      mat({k:'s',n:4,A:[0,1,2],p0:grid(bot?-4.3:-4.4,.2,ya+.05),p1:yb-.05,sp:.2,a0:-2.054,a1:2.054,w:y=>bot?zb+cov(Z,y)+D3+D4/2:zt-cov(Z,y)-D3-D4/2,h0:[2,bot?.15:-.15],h1:[2,bot?.15:-.15],skip:c.skip,cuts:cutsX,circ:C.map(o=>[o.p[0],o.p[1],o.r+.01])});
+      /* 長向（沿 y）#3@250：疊在短向筋的內側 */
+      for(const z of zones(Z))mat({k:'s',n:3,A:[1,0,2],p0:-1.775,p1:1.8,sp:.25,a0:z[0]+(z[3]?.046:0),a1:z[1]-(z[4]?.046:0),w:bot?zb+z[2]+D3+D4+D3/2:zt-z[2]-D3-D4-D3/2,h0:z[3]&&!bot?[2,-.12]:null,h1:z[4]&&!bot?[2,-.12]:null,cuts:cutsY,circ:C.map(o=>[o.p[1],o.p[0],o.r+.01])})}
+    /* 暗梁 */const bd=(ax,a0,a1,c0,c1,o)=>beam(ax,a0,a1,c0,c1,zb,zt,Object.assign({n:4,top:3,bot:3,sp:.15,hook:.12,hookB:0},o));
+    /* 樓梯口南、北兩側（跨 3.9 m，接住樓梯口旁那塊板） */bd(0,-2.05,2.05,-.75,-.35,{top:4,bot:4,sp:.1,s0:-1.9,s1:1.9});bd(0,-2.05,2.05,1.85,2.25,{top:4,bot:4,sp:.1,s0:-1.9,s1:1.9});
+    /* 樓梯口西緣（搭在南北兩支暗梁上，鋼筋壓低一層） */bd(1,-.7,2.2,-.2,.2,{cov:.034,s0:-.28,s1:1.8,hook:0});
+    if(k===1){/* 西側車庫上方：2F 側牆有大窗，當不了牆梁，板邊加暗梁 */bd(1,-3.6,-.5,-1.95,-1.55,{top:4,bot:4,sp:.1,cov:.034,cb:.054,hook:0});/* 2F 後陽台牆下（讓開管道間開口） */bd(0,-2.05,2.05,3.2,3.6,{s0:-1.9,s1:1.9})}
+    if(k===2){/* 挑空邊 */bd(0,-2.05,2.05,-3.2,-2.8,{s0:-1.9,s1:1.9});/* 挑空前緣的板帶 */bd(0,-2.05,2.05,-4.5,-4.2,{top:2,bot:2,s0:-1.9,s1:1.9})}
+    if(k===3)/* 露臺前緣 */bd(0,-2.05,2.05,-4.2,-3.8,{ct:.04,s0:-1.9,s1:1.9});
+    /* 開口補強：管道間開口東、南兩邊各 2-#4（上下層）；3F 挑空兩側各 1-#4 */
+    {const zB=zb+cov(c.bot,4)+D3+D4*1.5+.004,zT=zt-cov(c.top,4)-D3-D4*1.5-.004;for(const z of[zB,zT]){for(const x of[-1.6,-1.55])bar('o',4,1,[x,2.95,z],1.5);if(k>1)for(const y of[3.57,3.52])bar('o',4,0,[-2.05,y,z+(z===zB?D4:-D4)],1.1)}
+      if(k===2)for(const z of[zb+.02+D3+D4*1.5+.004,zt-.02-D3-D4*1.5-.004])for(const x of[-1.58,1.58])bar('o',4,1,[x,-4.45,z],1.85)}}
+
+  /* ===== 側牆（沿 y）：每層一片，直筋在樓板上搭接；e0/e1：橫筋端部 r＝彎進前後牆、v＝往下彎、c＝伸進柱 ===== */
+  const HG=lo=>.05+Math.ceil((lo-.05)/.15-1e-9)*.15,VG=lo=>-4.45+Math.ceil((lo+4.45)/.2-1e-9)*.2,TOPE=y=>y<-2.4?NF*H-.25:zfR(y);
+  const EO=k=>({a:(k?-1:1.9)+k*1.1,b:(k?-.4:2.5)+k*1.1,zb:zf(k)+1.2,zt:zf(k)+1.8});
+  const WE=[{k:0,u0:-.9,u1:4.5,ops:[EO(0)],e0:'r',e1:'r'},{k:0,u0:-4.2,u1:-3.2,ops:[],col:1,e0:'c',e1:'v'},{k:1,u0:-4.5,u1:4.5,ops:[EO(1)],e0:'r',e1:'v'},{k:2,u0:-4.2,u1:4.5,ops:[EO(2)],e0:'r',e1:'r'},{k:3,u0:-3.2,u1:4.5,ops:[EO(3)],e0:'v',e1:'v',top:TOPE}],
+    WW=[{k:0,u0:-.9,u1:4.5,ops:[{a:-.3,b:.1,zb:.3,zt:2.6}],e0:'r',e1:'r'},{k:0,u0:-4.2,u1:-3.2,ops:[],col:1,e0:'c',e1:'v'},{k:1,u0:-4.5,u1:4.5,ops:[{a:-2.805,b:-1.625,zb:zf(1)+.095,zt:zf(1)+2.585}],e0:'r',e1:'v'},{k:2,u0:-5,u1:4.5,ops:[{a:-2.3,b:-1.5,zb:zf(2)+1.2,zt:zf(2)+2.1}],e0:'v',e1:'r',wing:-4.2}];
+  const sideWall=(sx,P)=>{const xw=sx*2.025,inw=-sx;
+    for(const q of P){const z0=zf(q.k),z1=zf(q.k+1),up=P.filter(o=>o.k===q.k+1),dn=P.filter(o=>o.k===q.k-1),has=(L,y)=>L.some(o=>y>o.u0+.02&&y<o.u1-.02),
+        slabAt=y=>q.k<3&&y>(q.k===2?-4.2:-4.5)&&y<4.5,hang=y=>q.wing!=null&&y<-4.5,hk=e=>z=>e==='r'?[0,inw*.25]:e==='v'?[2,z-z0<.2?.12:-.12]:null,
+        lim={u0:q.u0,u1:q.u1,v0:q.k===0?-.5:z0-.2,v1:q.top?NF*H-.3:z1-.05};
+      /* 實體 */{const x0=sx>0?BX-.15:-BX,x1=x0+.15;wsol(1,x0,x1,q.u0,q.u1,z0,z1-.25,q.ops);
+        if(q.top){gb('G').hexa([[x0,-2.4,z1-.25],[x1,-2.4,z1-.25],[x1,4.5,z1-.25],[x0,4.5,z1-.25],[x0,-2.4,zfR(-2.4)],[x1,-2.4,zfR(-2.4)],[x1,4.5,zfR(4.5)],[x0,4.5,zfR(4.5)]]);SOL.push([x0,-2.4,z1-.25,x1,4.5,zfR(4.5),1]);VOL+=.15*6.9*(zfR(-2.4)+zfR(4.5)-2*(z1-.25))/2}}
+      /* 橫筋 #3@150（放在直筋外側） */
+      mat({k:'w',n:3,A:[1,2,0],p0:HG(z0+.02),p1:q.top?zfR(q.u1)-.06:z1-.03,sp:.15,
+        a0:z=>q.col?-4.44:q.top&&z>NF*H-.31?Math.max(-2.355,-2.85+(z+.06-NF*H+.13)/1.15*7.35):q.wing!=null&&z>z1-.28?q.wing+.045:q.u0+(q.e0==='r'?.03:.045),
+        a1:q.u1-(q.e1==='r'?.03:.045),w:xw+(q.col?-1:1)*sx*.0111,h0:hk(q.e0),h1:hk(q.e1),cuts:q.ops.map(o=>[o.a-.04,o.b+.04,o.zb-.04,o.zt+.04])});
+      /* 直筋 #4@200：下面有牆就從樓板面起、往上伸 65 cm 搭接；下面沒牆就彎進樓板；隔層錯開一個筋徑 */
+      mat({k:'w',n:4,A:[2,1,0],p0:VG(q.u0+.05),p1:q.u1-.05,sp:.2,off:(q.k%2)*.0127,
+        a0:y=>q.k===0?-.55:has(dn,y)?z0:hang(y)?z0+.04:z0-.21,a1:y=>has(up,y)?z1+.65:q.top?q.top(y)-.04:slabAt(y)?z1-.04:z1-.29,
+        h0:y=>q.k===0?[0,inw*.2]:has(dn,y)||hang(y)?null:[0,inw*.2],h1:y=>has(up,y)||q.top||!slabAt(y)?null:[0,inw*.15],w:xw,cuts:q.ops.map(o=>[o.zb-.04,o.zt+.04,o.a-.04,o.b+.04])});
+      for(const o of q.ops)trim([1,2,0],xw,inw,o,lim,1,q.ops)}};
+  sideWall(1,WE);sideWall(-1,WW);
+  /* 東牆頂沿屋頂斜度的收邊筋 */dbar('o',5,[2.025-.0143,-2.34,zfR(-2.34)-.05],[2.025-.0143,4.44,zfR(4.44)-.05]);
+
+  /* ===== 前後牆（沿 x）：都是單層樓高，直筋上下彎進樓板；ext：室外側方向（+1 朝後、−1 朝前） ===== */
+  const HG2=lo=>.02+Math.ceil((lo-.02)/.15-1e-9)*.15;
+  const xWall=(c,ext,k,x0,x1,ops,nJ,hd)=>{const z0=zf(k),z1=zf(k+1),L=x0<-1.9,Rr=x1>1.9;wsol(0,c-.075,c+.075,x0,x1,z0,z1-.25,ops);
+    const C=crossAt(1,c,.075).filter(o=>o.p[0]>x0&&o.p[0]<x1&&o.p[2]>z0&&o.p[2]<z1-.25&&!ops.some(q=>o.p[0]>q.a&&o.p[0]<q.b&&o.p[2]>q.zb&&o.p[2]<q.zt));
+    for(const o of C)if(o.full&&!'el'.includes(o.k))SLV.push([1,o.p,o.r+.01,c-.075,c+.075]);
+    const circ=C.map(o=>[o.p[0],o.p[2],o.r+.01]);
+    mat({k:'w',n:3,A:[0,2,1],p0:HG2(z0+.02),p1:z1-.27,sp:.15,a0:L?-2.05:x0+.045,a1:Rr?2.05:x1-.045,w:c+ext*.0111,h0:L?[1,-ext*.2]:[2,-.12],h1:Rr?[1,-ext*.2]:[2,-.12],cuts:ops.map(o=>[o.a-.04,o.b+.04,o.zb-.04,o.zt+.04]),circ});
+    mat({k:'w',n:4,A:[2,0,1],p0:grid(-1.85,.2,x0+.05),p1:x1-.05,sp:.2,a0:k===0?-.55:z0-.19,a1:z1-.04,w:c,h0:[1,-ext*.18],h1:[1,(hd||-ext)*.15],cuts:ops.map(o=>[o.zb-.04,o.zt+.04,o.a-.04,o.b+.04]),circ:circ.map(q=>[q[1],q[0],q[2]])});
+    for(const o of ops)trim([0,2,1],c,-ext,o,{u0:x0,u1:x1,v0:k===0?-.5:z0-.2,v1:z1-.05},nJ,ops)};
+  xWall(-.825,-1,0,-1.95,1.95,[{a:.5,b:1.5,zb:0,zt:2.2}],2,-1);                                          /* 1F 玄關牆 */
+  xWall(4.425,1,0,-1.95,1.95,[{a:-.9,b:.3,zb:1.1,zt:2.2},{a:.7,b:1.2,zb:.9,zt:1.55}],2);               /* 1F 後牆（窗、瓦斯錶箱） */
+  xWall(3.525,1,1,-1.95,1.95,[{a:-.5,b:.5,zb:zf(1),zt:zf(1)+2.3}],2);                                  /* 2F 後陽台牆（落地門） */
+  xWall(4.425,1,2,-1.95,1.95,[{a:-.8,b:.1,zb:zf(2)+1.5,zt:zf(2)+2.35},{a:.8,b:1.6,zb:zf(2)+1.5,zt:zf(2)+2.35}],2); /* 3F 後牆 */
+  for(const[x0,x1]of[[-1.95,-1.5],[1.5,1.95]]){xWall(-4.425,-1,1,x0,x1,[],2);xWall(-4.125,-1,2,x0,x1,[],2)}   /* 2F、3F 凸窗兩側的短牆 */
+
+  /* ===== 車庫口：兩支柱 30×30（6-#6、箍筋 #3@100＋繫筋；主筋伸進基礎、柱頂彎鉤錨進梁板）、門型梁 25×65 ===== */
+  for(const sx of[-1,1]){const x0=sx>0?1.8:-2.1,y0=-4.5,e=.04+D3+D[6]/2,P3=[e,.15,.3-e],c=.04+D3/2;sol(x0,y0,0,x0+.3,y0+.3,H-.25);
+    P3.forEach((a,i)=>{for(const b of[e,.3-e]){const zb=-.55-.022*i,zt=H-.05-.022*i,p=[x0+a,y0+b,zb];bar('c',6,2,p,zt-zb);bar('c',6,0,p,-sx*.22);bar('c',6,0,[p[0],p[1],zt],-sx*.22)}});
+    stir('t',2,.075,H-.1,.1,0,[x0+c,x0+.3-c],1,[y0+c,y0+.3-c]);
+    for(let z=.075;z<=H-.1+1e-6;z+=.1)bar('t',3,1,[x0+.15+.0143,y0+c,z+.0095],.3-2*c)}
+  sol(-1.8,-4.5,H-.65,1.8,-4.25,H-.25);
+  beam(0,-2.04,2.04,-4.5,-4.25,H-.65,H,{n:5,top:3,bot:3,pos:[-4.42,-4.365,-4.31],cov:.04,hook:.2,kL:'c',kS:'t',s0:-1.75,s1:1.75,sp:x=>Math.abs(x)>.5?.1:.15});
+
+  /* 預埋套管 */for(const[ax,p,r,t0,t1]of SLV)ax===2?gb('v').loft(ring(p[0],p[1],t0,r,'z',12),ring(p[0],p[1],t1,r,'z',12)):gb('v').loft(ring(p[0],t0,p[2],r,'y',12),ring(p[0],t1,p[2],r,'y',12));
+  return{gs:GS,len:LEN,bars:BARS,slv:SLV,sol:SOL,vol:VOL}}
 /* 第 4 步「機電管線」：取整棟管線在 3F 的那一段；天花裡的管線改走梁下、風管下面（這一段示範有梁和風管） */
 function buildFitMEP(paths){const S2={},g=k=>S2[k]||(S2[k]=new GB()),AX='xyz',zlo=Z0-.3,zc=ZC+.05,short={e:1,l:1,f:1,k:1};
   for(const q of paths)for(const pts of splitRev(q.pts)){const cl=pipeCL(q.k,q.r,pts);if(!cl)continue;const zhi=short[q.k]?zc+.08:ZB-.005;
@@ -1018,8 +1168,9 @@ function buildFitMEP(paths){const S2={},g=k=>S2[k]||(S2[k]=new GB()),AX='xyz',zl
   return Object.entries(S2)}
 if(R){const F=buildDetails(),MM={cn:M.cn,fu:M.fu,wd:M.wd,bd:M.bd,mt:M.mt,mo:M.mo,tl:M.tl,st:M.st,al:M.al,dk:M.dk,wf:M.wf,gg:M.gl,wpf:M.hiF};G.dt=[];for(let k=0;k<NF;k++){const o=new T3.Group();if(F[k])for(const c in F[k])o.add(F[k][c].obj(MM[c]||M.mt,c==='gg'?M.gll:M.l));o.traverse(c=>{if(c.isLineSegments)(G.fine=G.fine||[]).push(c)});G.bldg.add(o);G.dt.push(o)}
   G.solo={};for(const key of Object.keys(F))if(key.startsWith('s_')){const o=new T3.Group();for(const c in F[key])o.add(F[key][c].obj(MM[c]||M.mt,c==='gg'?M.gll:M.l));o.traverse(c=>{if(c.isLineSegments)(G.fine=G.fine||[]).push(c)});o.visible=false;G.bldg.add(o);G.solo[key.slice(2)]=o}
-  {const Q=buildMEP();G.mep=new T3.Group();G.mep.visible=false;scene.add(G.mep);G.mepU=new T3.Group();G.mep.add(G.mepU);for(const[k,g]of Q.sys)G.mep.add(g.obj(MP[k],null));for(const[k,g]of Q.under)G.mepU.add(g.obj(MP[k],null));for(const[k,g]of Q.site)G.mepU.add(g.obj(MP[k],null));G.mepU.add(Q.ps.obj(MP.Px,MP.PxL),Q.psf.obj(MP.Pf,null));Q.dev.forEach((D,f)=>{for(const k in D)G.wa[f].add(D[k].obj(MP[k],M.lf))});
-   G.fitMep=new T3.Group();G.fitMep.visible=false;G.fit.add(G.fitMep);for(const[k,g]of buildFitMEP(Q.paths))G.fitMep.add(g.obj(MP[k],null))}
+  {const Q=buildMEP();G.mep=new T3.Group();G.mep.visible=false;scene.add(G.mep);G.mepU=new T3.Group();G.mep.add(G.mepU);for(const[k,g]of Q.sys)G.mep.add(g.obj(MP[k],null));for(const[k,g]of Q.under)G.mepU.add(g.obj(MP[k],null));for(const[k,g]of Q.site)G.mepU.add(g.obj(MP[k],null));G.mepU.add(Q.ps.obj(MP.Px,MP.PxL),Q.psf.obj(MP.Pf,null));Q.dev.forEach((D,f)=>{for(const k in D){const o=D[k].obj(MP[k],M.lf);o.userData.dv=1;G.wa[f].add(o)}});
+   G.fitMep=new T3.Group();G.fitMep.visible=false;G.fit.add(G.fitMep);for(const[k,g]of buildFitMEP(Q.paths))G.fitMep.add(g.obj(MP[k],null));
+   /* 結構配筋：管線定案後才排鋼筋，套管位置直接取管線中心線 */{const RB=buildRebar(Q.paths);G.rcd=RB;G.rc=new T3.Group();G.rc.visible=false;scene.add(G.rc);for(const k in RB.gs){const o=RB.gs[k].obj(RBM[k],k==='G'?RBM.GL:null);o.traverse(c=>{c.castShadow=false;c.receiveShadow=false});G.rc.add(o)}}}
   {const z2=Z0+2.4,z1=H+2.6;FOC.cb.tags.push([[XI+.03,-2.594,z2+.047],'主架＋吊筋：離窗簾盒 15 cm 內'],[[-1.795,-2.66,z2+.028],'副架（帽型）末端鎖進 U 型料']);FOC.cv.tags.push([[X0+.03,2.874,z1+.047],'主架＋吊筋：離燈槽 15 cm 內'],[[-1.8,2.94,z1+.028],'副架（帽型）末端鎖進 U 型料']);FOC.lc.tags.push([[XI+.03,3.794,z2+.047],'主架＋吊筋：離燈槽 15 cm 內'],[[-1.795,3.86,z2+.028],'副架（帽型）末端鎖進 U 型料'])}}
 Object.assign(FOC,{
   win:{k:1,node:1,n:'鋁窗（上固定下推開）',d:'整樘鋁窗：上段固定、下段往外推開，把手在右側，玻璃是 6+6 膠合。每一支鋁料都是照實際斷面建的。這張是從室內看的立面。',a:[-BX,-2.215,H+1.4],t:[-1.95,-2.215,H+1.35],h:3.7,az:Math.PI/2,el:0,c:[-1.85,0],dp:.4,z:[H-.3,2*H+.002],
@@ -1045,6 +1196,9 @@ FOC.mep={k:-1,ov:1,n:'機電管線與安全設備',d:'',a:[0,0,0],t:[0,.1,7.45],
 /* 基地外：從側面看地面上下，街上的公共管線怎麼接進基地；分界點以前歸事業單位，以後歸自己 */
 FOC.mepx={k:-1,ov:1,n:'基地外怎麼接',d:'',a:[0,0,0],t:[0,-2.5,.3],h:12,az:-.45,el:.32,c:[-20,-20],z:[-2.6,3.4],dims:[],
   tags:[[[-1.75,-6.95,-.95],'台電地下管路（接到電錶為止歸台電）'],[[-1.55,-5.9,-1.05],'電信管道（引進管接到總配線箱）'],[[1.2,-6.4,-1.0],'自來水配水管（水錶以前歸自來水）'],[[.3,-7.7,-1.2],'污水下水道人孔'],[[.3,-4.25,0],'陰井：基地內最靠近下水道處'],[[0,-5.35,-.1],'路邊側溝：雨水排這裡'],[[1.1,5.7,-.9],'後巷瓦斯管（接到瓦斯錶為止歸瓦斯公司）'],[[1.2,-5.05,0],'地界線'],[[1.2,-4.46,0],'水錶箱'],[[-1.87,-3.92,1.8],'電錶＋表後開關'],[[1.0,4.5,1.2],'瓦斯錶（嵌牆錶箱）']]};
+/* 結構配筋：整棟變透明，RC 實體半透明、鋼筋依類別上色 */
+FOC.rc={k:-1,ov:1,n:'結構配筋（初步）',d:'',a:[0,0,0],t:[0,.1,6.3],h:18.8,az:-.62,el:.32,c:[-9,-9],z:[-1.5,16.6],dims:[],
+  tags:[[[-1.95,-4.35,1.7],'柱 30×30：6-#6','柱 6-#6'],[[.2,-4.37,2.75],'門型梁 25×65：上下各 3-#5、箍筋 #3@100／150'],[[-2.03,2.6,4.9],'牆 15 cm：直筋 #4@200、橫筋 #3@150（單層）','牆 #4@200／#3@150'],[[-.6,3.0,3.2],'樓板 25 cm：上下層 #4@200＋#3@250','樓板 #4@200＋#3@250'],[[-1.0,-.55,6.5],'樓梯口暗梁 40×25：上下各 4-#4、箍筋 #3@100','暗梁 4-#4'],[[.3,4.43,2.2],'開口補強：每邊 #5、四角斜筋 #4'],[[1.82,-1.06,6.6],'預埋套管：鋼筋閃開、不切斷','套管：鋼筋閃開'],[[-1.8,3.98,9.85],'管道間：樓板留開口、四周補強'],[[2.03,1.0,-.45],'插筋（接基礎）'],[[2.03,2.0,13.3],'東側 RC 牆做到屋頂；4F 其餘是木構造']]};
 const MLAWX=['污水：在基地內最靠近下水道的地方設陰井，再用連接管接下水道（下水道用戶排水設備標準第 15 條）；起點、轉彎、會合處要有陰井或清除孔（第 21、25 條）；接管前要經下水道機構檢驗合格（下水道法第 22 條）；雨水不得排進污水下水道（下水道法施行細則第 16 條）',
   '自來水：配水管到水錶是進水管、水錶以後是受水管（自來水用戶用水設備標準第 11 條）；水錶裝在不受污染、好抄表的地方，埋地要有水錶箱（第 27 條）；埋地給水管和污水管水平距離 30 cm 以上，交叉時從上面過（第 21 條）',
   '電：電錶中心離地 1.8～2.0 m，裝在門口附近、台電好抄表的地方；室外要用防雨箱（用戶用電設備裝置規則第 1004、1005 條）；電錶離總開關超過 3 m 又看不到，要加表後開關（第 1007 條）；進屋點靠近電錶（第 62 條）',
@@ -1071,12 +1225,13 @@ const MLAW=['廚房、洗衣機、浴室插座各走專用分路；浴室、陽�
   '住宅用火災警報器：臥室、有臥室那層的樓梯裝偵煙式，廚房裝定溫式；裝在房間中央，離牆或梁 60 cm 以上、離冷氣出風口 1.5 m 以上（住宅用火災警報器設置辦法第 3、4、5 條）',
   '法規沒有強制、但建議加的：每層一具滅火器、廚房的瓦斯警報器與一氧化碳警報器、客廳和書房也裝住警器',
   '廚房排風、熱水器排氣朝後巷，2F 廁所抽風朝前面街道，都不朝兩側鄰地（設計施工編第 45 條：朝鄰地的排氣口要離境界線 2 m 以上）'];
-const MSTR=['這棟的結構：1F～3F 是鋼筋混凝土（RC），4F 和屋頂是木構造（木柱加結構用合板牆），坐在 3F 的 RC 樓板上。這裡是概念配置，柱、梁、牆的尺寸和鋼筋，要由結構技師計算、簽證後才算數',
-  '前後向（長向）：兩側 15 cm 厚的 RC 牆一路做到 3F 頂（1F 車庫那段只有柱和短牆），承重也抗震；2F 以上的側牆在車庫上方當「牆梁」，把往街道推出 3.6 m 的部分撐住',
-  '左右向（短向）：靠前後的 RC 牆段（1F 玄關牆和後牆、2F 後陽台牆、3F 後牆，窗洞四周加暗柱），加上車庫口的門型框架：兩根 30×30 清水模柱＋柱間一支 25×65 的梁，柱後各接一段 1 m 短牆（電錶箱、落水管包板就掛在上面）',
-  '樓板：左右跨 3.9 m 的單向板，厚 25 cm；樓梯口四周、3F 挑空邊、出挑的前緣，在板厚裡做 40 cm 寬的暗梁。室內沒有往下凸的梁，天花裡的管線不會撞梁',
-  '暗梁初估：樓梯口兩側的暗梁跨 3.9 m，要接住樓梯口旁那塊板的一半，設計彎矩約 3 t·m，40 cm 寬、25 cm 厚配 4 支 13 mm（#4）主筋就夠，剪力和撓度也在範圍內',
-  '管線和結構怎麼配：立管都在管道間和東側包板裡，不穿梁柱；樓板開孔避開暗梁帶（4F 浴缸的通氣管因此往北移 20 cm）；穿 RC 牆、樓板的套管在灌漿前預埋，位置先給結構技師確認；瓦斯管不埋在牆、板、梁柱裡',
+const MSTR=['這棟的結構：1F～3F 的牆、2F～4F 的樓板是鋼筋混凝土（RC），東側的 RC 牆一路做到屋頂；4F 的西側牆、前後牆和屋頂是木構造，坐在 4F 的 RC 樓板上。西側 2F、3F 外觀是木板的那一段，裡面一樣是 RC 牆，木板是飾面。鋼筋怎麼排，看「結構配筋」畫面。這裡是初步配置，尺寸和鋼筋要由建築師或結構技師計算、簽證後才算數',
+  '前後向（長向）：兩側 15 cm 厚的 RC 牆（1F 車庫那段只有柱和短牆），承重也抗震。2F 東側牆在車庫上方當「牆梁」，把往街道推出 3.6 m 的部分撐住；西側那一段有大窗，改在樓板邊加暗梁',
+  '左右向（短向）：靠前後的 RC 牆段（1F 玄關牆和後牆、2F 後陽台牆、3F 後牆），門窗兩側各加 2 支 #5。車庫口是門型框架：兩根 30×30 清水模柱＋柱間一支 25×65 的梁，柱後各接一段 1 m 短牆（電錶箱、落水管包板就掛在上面）；它先當成只承重的構材，要不要算進抗側力系統由簽證的人決定',
+  '樓板：左右跨 3.9 m 的單向板，厚 25 cm；樓梯口四周、3F 挑空邊、露臺前緣、西側車庫上方的板邊，在板厚裡做 40 cm 寬的暗梁。室內沒有往下凸的梁，天花裡的管線不會撞梁',
+  '暗梁初估：樓梯口兩側的暗梁跨 3.9 m，要接住樓梯口旁那塊板的一半和樓梯，設計彎矩約 3.3 t·m，需要鋼筋約 4.3 cm²，40 cm 寬、25 cm 厚配 4 支 #4（5.1 cm²）；剪力夠。梁深 25 cm 比跨度的 1/16 略小（規範 9.3.1.1 免算撓度的最小深度），撓度要另外檢核',
+  '管線和結構怎麼配：立管都在管道間和東側包板裡，不穿梁柱；樓板開孔避開暗梁帶（4F 浴缸的通氣管因此往北移 20 cm）；穿 RC 牆、樓板的套管在灌漿前預埋，位置先給簽證的人確認；瓦斯管不埋在牆、板、梁柱裡',
+  '4F 木構造的防火還沒檢討：這棟 3F 以上當住宅用，整棟要做成防火構造（設計施工編第 69 條）；頂上四層的承重牆、柱、梁、樓板要 1 小時防火時效，屋頂半小時（第 70 條）。現在畫的露明 120×120 木柱和外露木椽不一定夠：要照木構造建築物設計及施工技術規範第 9 章加大斷面，或包覆防火板不外露（例如牆兩側各兩層 15 mm 耐燃一級石膏板、中間填岩棉，可認定 1 小時）',
   '首頁「動工前，先抓錯」那段房間是示範情境：假設天花上有梁、有大風管，展示怎麼在圖上先抓到衝突；這棟房子室內本身不做下垂梁'];
 const MCALC=['用水量：以 4 人、每人每日 250 L 估（獨立住宅，建築物給水排水設備設計技術規範附錄表 A-1），每天約 1.0 m³；受水槽有效約 0.5 m³（0.7×0.7×1.2 m），大於一天用水量的 4/10（自來水用戶用水設備標準第 6 條）',
   '尖峰流量：器具給水負荷單位（非公眾用，表 A-5）加總：馬桶水箱 3×2、廚房水槽 3、洗臉盆 1、小洗手盆 0.5、浴缸 2、淋浴 2、洗衣機 2×2、洗衣槽 2，共約 20.5 單位，對照同時使用流量曲線約 60 L/min（1 L/s）',
@@ -1087,12 +1242,31 @@ const MCALC=['用水量：以 4 人、每人每日 250 L 估（獨立住宅，�
   '瓦斯：熱水器 16 號約 3.0 m³/h、雙口爐約 0.8 m³/h，合計約 3.8 m³/h，瓦斯錶的容量要大於這個數（由瓦斯公司配錶）；主管 20 mm',
   '電：照明、插座、廚房家電、冷氣一對多、加壓泵、洗衣機合計需量約 10 kW，申請單相三線 110/220 V、主開關約 60 A，實際容量以台電核定為準',
   '以上是初估，給設計和估價用；送審前由技師用實際器具型號和管長重算'];
+const MRT=['材料（假設）：混凝土 fc′ 280 kgf/cm²；鋼筋 SD420W，#3＝D10、#4＝D13、#5＝D16、#6＝D19',
+  '樓板 25 cm（單向板，短向跨 3.9 m，照簡支算）：上下層短向 #4@200、長向 #3@250，兩端 90° 彎鉤錨進牆。保護層量到暗梁箍筋外緣（板筋再往裡約 1 cm）：室內 2 cm；後陽台的板面、車庫和後陽台上方的板底 4 cm；露臺板面 6.5 cm（截水溝凹 2.5 cm，溝底還有 4 cm）',
+  '牆 15 cm：單層雙向，直筋 #4@200、橫筋 #3@150；直筋每層在樓板上搭接 65 cm，1F 直筋伸進基礎（插筋）',
+  '門窗開口：每邊加 1 支 #5（前後牆 2 支），伸過開口角 60 cm；四角各加 1 支 #4 斜筋，長 1 m',
+  '車庫口的柱 30×30（2 支）：主筋 6-#6（鋼筋比 1.9%；梁進來的那兩面不放中間筋，梁主筋才穿得過去），箍筋 #3@100 加繫筋',
+  '門型梁 25×65：上下各 3-#5；箍筋 #3，兩端 1.3 m 內 @100、中間 @150',
+  '暗梁（藏在 25 cm 板厚裡，寬 40 cm）：樓梯口南北兩側和西側車庫上方的板邊，上下各 4-#4、箍筋 #3@100；樓梯口西緣、3F 挑空邊、露臺前緣、後陽台牆下，上下各 3-#4、箍筋 #3@150（3F 挑空前緣那條 30 cm 寬的板帶，上下各 2-#4）',
+  '管道間：樓板留 30×73 cm 的開口，旁邊各加 2-#4（上下層），配管後用防火材料填實',
+  '預埋套管：穿樓板、穿前後牆的管都留套管；遇到套管，鋼筋整支平移閃開（最多 8.5 cm），不切斷'];
+const MRL=['依「建築物混凝土結構設計規範」（113 年 1 月施行）。樓板：最小鋼筋 0.0018 Ag、間距不超過 3 倍板厚和 45 cm、板厚不小於跨度的 1/20（7.6.1.1、7.7.2.3、7.3.1.1）。樓板每公尺需要約 3.7 cm²，最小量 4.5 cm²，配 #4@200 是 6.3 cm²',
+  '牆：兩向鋼筋比都不小於 0.0025、間距不超過 45 cm（18.7.2.1）；單層配筋的牆，開口四周至少 1 支 D16，錨定到能發展降伏強度（11.7.5.1）。直筋 #4@200 的鋼筋比是 0.0042，橫筋 #3@150 是 0.0032',
+  '保護層（表 20.5.1.3.1）：不受風雨的板和牆 2 cm、梁和柱 4 cm；受風雨的 D16 以下 4 cm；直接對著土澆置的 7.5 cm',
+  '柱：最小邊 30 cm、主筋 1%～6%（18.4.2.1、18.4.4.1）。車庫口的柱和梁先當成只承重、不算進抗側力系統的構材：柱箍筋全長間距不超過主筋直徑的 6 倍和 15 cm，梁箍筋不超過 d/2（18.11.3.2）',
+  '梁：最小鋼筋取 0.8√fc′·bw·d/fy 和 14·bw·d/fy 的大值（9.6.1.2），門型梁需要 4.9 cm²，配 3-#5 是 6.0 cm²',
+  '搭接和錨定：搭接用乙級 1.3 ℓd、至少 30 cm（25.5.2.1）；ℓd 依 25.4.2.3 算，#3 約 36 cm、#4 約 48 cm、#5 約 60 cm；彎鉤依 25.3（箍筋 135°）',
+  '還缺的：① 地震力分析沒有做。② 前後牆的牆段高度超過長度的 2 倍，照規範要配兩層鋼筋（18.7.2.2），15 cm 厚排不下，簽證的人很可能要求把前後牆加厚到 20 cm，或另外加牆、加構架。③ 基礎要等地質鑽探才能設計。④ 牆裡、板裡的電線管沒有逐支對，現場綁在鋼筋之間',
+  '西側 2F、3F 外觀是木板的那一段，這裡當成 RC 牆加木板飾面來配筋（上面要撐 RC 樓板和浴缸）',
+  '這是初步配筋，給討論、估價、核對用。這棟是 5 層以下、非供公眾使用的建築，結構可以由承辦建築師負責，或交給結構技師（建築法第 13 條）；號數、間距以他們的計算書和施工圖為準'];
 function mepColor(sys){if(!R||G.mc===sys)return;G.mc=sys;for(const k in MEPC)MP[k].color.setHex(sys?MEPC[k][0]:REALC[k])}
 function mepIso(){if(!R)return;const sel=S.fo==='mep'?S.mepSys:null;for(const k in MEPC)MP[k].visible=!sel||sel===k}
+function rcIso(){if(!R)return;const sel=S.fo==='rc'?S.rcSys:null;for(const k in RCC)RBM[k].visible=!sel||sel===k}
 /* 機電畫面：建築材質改成幾乎透明（記住原本的值，離開時還原），陰影關掉 */
 function mepGhost(on){if(!R||G.mg===on)return;G.mg=on;for(const m of Object.values(M).concat(MP.Ch)){const u=m.userData;if(!u.g0)u.g0=[m.opacity,m.transparent,m.depthWrite];if(on){m.opacity=Math.min(u.g0[0],m.isLineBasicMaterial?.075:.045);m.transparent=true;m.depthWrite=false}else{m.opacity=u.g0[0];m.transparent=u.g0[1];m.depthWrite=u.g0[2]}m.needsUpdate=true}
   for(const o of G.wa)for(const c of o.children)if(c.userData.fz)c.visible=!on;LT.sun.castShadow=!on&&LT.on;LT.sig='';mepIso()}
-function setFo(id){if(id!==S.fo)S.mepSys=null;introEnd();S.user=false;const nd=id&&FOC[id].node;S.fo=id||null;S.zoomT=1;S.pan=[0,0];/* 節點：直接切到設計好的斜角（不播旋轉動畫），之後不動；手動拖曳照常 */S.elo=0;if(nd){const f=FOC[id];S.azT=S.az=f.va!=null?f.va:f.az+(f.vd!=null?f.vd:.55);S.snap=3}else S.azT=id?FOC[id].az:-.42;if(id&&FOC[id].k>=0)S.hf=FOC[id].k;LT.az=S.azT;buildFdim();render();sync(1)}
+function setFo(id){if(id!==S.fo)S.mepSys=S.rcSys=null;introEnd();S.user=false;const nd=id&&FOC[id].node;S.fo=id||null;S.zoomT=1;S.pan=[0,0];/* 節點：直接切到設計好的斜角（不播旋轉動畫），之後不動；手動拖曳照常 */S.elo=0;if(nd){const f=FOC[id];S.azT=S.az=f.va!=null?f.va:f.az+(f.vd!=null?f.vd:.55);S.snap=3}else S.azT=id?FOC[id].az:-.42;if(id&&FOC[id].k>=0)S.hf=FOC[id].k;LT.az=S.azT;buildFdim();render();sync(1)}
 
 /* ---------- 章節二：建材廠商元件（以一樘鋁窗示範：產品＝1:1 元件，買家直接選類型、尺寸、顏色、玻璃） ---------- */
 const VT={fp:['上固定・下推開',9800],ff:['上下固定',7200],lv:['上固定・下百葉',8600]},VW_=[.9,1.2,1.5],VH_=[1.8,2.1,2.4],
@@ -1224,8 +1398,8 @@ function pose(dt){if(!R)return;const s=S.step;S.e=RM?S.eT:lerp(S.e,S.eT,clamp(dt
   for(const o of G.fo){const{t,st,fm,lm}=o.userData;let v=s===7?st<=sg:st===3||st===5||st===6;if(s===3&&st===5)v=S.hl===t;if(s===3&&!S.placed)v=false;if(s===6&&st===5)v=t==='c4';if(s===7&&st===0&&sg>1)v=false;o.visible=v;
     const on=hi&&S.hl===t;o.children.forEach(c=>c.material=c.isMesh?(on?(st===5?M.hiF:M.tealF):fm):(on?M.teal:lm))}
   G.beams.visible=floor;G.duct.visible=s===6||(s===7&&sg>=2);
-  const fo=(s===0||s===8)&&S.fo;M.f.color.setHex(fo&&FOC[S.fo].node?0xdcdad4:0xffffff);if(G.car)G.car.visible=S.fo!=='ws'&&S.fo!=='mep'&&S.fo!=='mepx';if(G.solo)for(const id in G.solo)G.solo[id].visible=S.fo===id;if(G.fdim)G.fdim.visible=!!fo;if(G.fine)for(const c of G.fine)c.visible=!!fo;{const f=fo?FOC[S.fo]:null,zr=f?focZ(f):null,on=j=>!zr||(f.node?j===f.k||(f.k===NF-1&&j===NF):(j*H<zr[1]-.2&&(j+1)*H>zr[0]+.4));G.wa.forEach((o,j)=>o.visible=on(j));if(G.dt)G.dt.forEach((o,j)=>o.visible=(s===0||s===8)&&on(j));G.st.forEach((o,j)=>o.visible=!zr||(f.node?j===f.k||j===f.k+1:(j*H>zr[0]&&j*H-.25<zr[1])))}
-  {const on=!!fo&&(S.fo==='mep'||S.fo==='mepx'),nd=!!fo&&!!FOC[S.fo].node;if(G.mep){G.mep.visible=on||((s===0||s===8)&&!nd&&!INTRO.on);G.mepU.visible=on}if(G.fitMep)G.fitMep.visible=s===7&&sg>=2;mepColor(on||(s===7&&sg>=2&&sg<5));mepGhost(on&&!S.ng);if(on&&G.fine)for(const c of G.fine)c.visible=false}
+  const fo=(s===0||s===8)&&S.fo;M.f.color.setHex(fo&&FOC[S.fo].node?0xdcdad4:0xffffff);if(G.car)G.car.visible=S.fo!=='ws'&&S.fo!=='mep'&&S.fo!=='mepx'&&S.fo!=='rc';if(G.solo)for(const id in G.solo)G.solo[id].visible=S.fo===id;if(G.fdim)G.fdim.visible=!!fo;if(G.fine)for(const c of G.fine)c.visible=!!fo;{const f=fo?FOC[S.fo]:null,zr=f?focZ(f):null,on=j=>!zr||(f.node?j===f.k||(f.k===NF-1&&j===NF):(j*H<zr[1]-.2&&(j+1)*H>zr[0]+.4));G.wa.forEach((o,j)=>o.visible=on(j));if(G.dt)G.dt.forEach((o,j)=>o.visible=(s===0||s===8)&&on(j));G.st.forEach((o,j)=>o.visible=!zr||(f.node?j===f.k||j===f.k+1:(j*H>zr[0]&&j*H-.25<zr[1])))}
+  {const on=!!fo&&(S.fo==='mep'||S.fo==='mepx'),rc=!!fo&&S.fo==='rc',nd=!!fo&&!!FOC[S.fo].node;if(G.mep){G.mep.visible=!rc&&(on||((s===0||s===8)&&!nd&&!INTRO.on));G.mepU.visible=on}/* 結構配筋畫面：只看 RC 和鋼筋，管線和設備（插座、冷氣、熱水器…）先藏起來 */if(G.rc){G.rc.visible=rc;rcIso();if(G.rcv!==rc){G.rcv=rc;for(const o of G.wa)for(const c of o.children)if(c.userData.dv)c.visible=!rc}}if(G.fitMep)G.fitMep.visible=s===7&&sg>=2;mepColor(on||(s===7&&sg>=2&&sg<5));mepGhost((on||rc)&&!S.ng);if((on||rc)&&G.fine)for(const c of G.fine)c.visible=false}
   if(fo){if(G.trees)G.trees.visible=false;if(G.nb)G.nb.visible=false;G.grid.visible=false;setClip(3,focPlanes(),S.fo)}else setClip(floor?(s===6?2:1):0)}
 
 /* ---------- 標籤與引出線 ---------- */
@@ -1276,14 +1450,17 @@ function locSvg(f){const k=7,x=y=>((y+5.2)*k).toFixed(1),z=v=>((14-v)*k).toFixed
 function card(){{const ck=S.step+'|'+S.fo+'|'+(S.step===9?S.vs:'');if(ck!==card.k){card.k=ck;requestAnimationFrame(()=>{const c=$('#card');if(c)c.scrollTop=0})}}$('#card').classList.toggle('hero',S.step===0&&!S.fo);if(S.step===9){cardV();return}const s=S.step,n=s>=1&&s<=7?`<p class="n">${fi(s)} ／ 4</p>`:'';let h='',pins=[],tags=[];
   if((s===0||s===8)&&S.fo==='mepx'){const mob=CMP();h=`<p class="n">整棟・機電與安全設備</p><h2>基地外：管線怎麼接進來</h2><p class="mi">每一種管線都從街上（瓦斯從後巷）接進基地，在地界線附近有一個分界點：分界點以前由台電、自來水、瓦斯公司負責，以後是自己的。</p><ul class="svc sx"><li><b>電</b>地下管路→電錶（臨街、高 1.8 m）→表後開關→總開關箱</li><li><b>水</b>配水管→進水管→水錶（地界線內的水錶箱）→給水管</li><li><b>污水</b>屋內排水→陰井（基地內最靠近下水道）→連接管→人孔</li><li><b>雨水</b>落水管→車道截水溝→路邊側溝，不接污水</li><li><b>瓦斯</b>後巷瓦斯管→瓦斯錶→明管進屋</li><li><b>電信</b>街上手孔→引進管→總配線箱（弱電箱）</li></ul><details class="law"><summary>照哪些法規</summary><ul>${MLAWX.map(t=>`<li>${t}</li>`).join('')}</ul></details><div class="nav"><button data-fo="mep">← 回到機電總覽</button><span class="hint">街上管線的位置、深度是示意</span></div>`;
     tags=FOC.mepx.tags.filter((q,i)=>!mob||[0,1,2,3,4,5,6].includes(i)).map(([p,t])=>({w:1,p,t}));$('#card').innerHTML=h;setPins([],tags);bind();return}
-  if((s===0||s===8)&&S.fo==='mep'){const sel=S.mepSys,mob=CMP();h=`<p class="n">整棟・機電與安全設備</p><h2>機電管線與安全設備</h2><p class="mi">五大管線（給水、排水、電力、弱電、瓦斯）加上冷氣、排風和住宅防火設備。大部分藏在牆、樓板和天花裡（露在後陽台、外牆、屋頂的平常就看得到），這裡把房子變透明，看它們怎麼走。</p><p class="lb">點一種顏色，只看那一種</p><div class="mlg${sel?' sel':''}">${Object.keys(MEPC).map(k=>`<button data-ms="${k}" aria-pressed="${!sel||sel===k}"><i style="background:#${MEPC[k][0].toString(16).padStart(6,'0')}"></i>${MEPC[k][1]}</button>`).join('')}</div><p class="dv">西北角的灰色透明方柱是管道間，深色橫片是每層樓板處的防火封堵。牆上的白色小方塊是插座、開關；天花上的紅點是住宅用火災警報器；紅色圓筒是滅火器。管徑為示意，細管有加粗。</p><div class="quick ch"><button data-fo="mepx">基地外怎麼接 →</button></div><details class="law"><summary>照哪些法規配置</summary><ul>${MLAW.map(t=>`<li>${t}</li>`).join('')}</ul></details><details class="law"><summary>結構怎麼配合</summary><ul>${MSTR.map(t=>`<li>${t}</li>`).join('')}</ul></details><details class="law"><summary>管徑和容量怎麼算的（初估）</summary><ul>${MCALC.map(t=>`<li>${t}</li>`).join('')}</ul></details><div class="nav"><button data-fo="">← 回到整棟</button><span class="hint">${matchMedia("(pointer:coarse)").matches?"單指旋轉、雙指縮放":"可拖動旋轉、滾輪縮放"}</span></div>`;
+  if((s===0||s===8)&&S.fo==='rc'){const sel=S.rcSys,mob=CMP(),d=G.rcd,kg=d?Object.keys(RKG).reduce((a,n)=>a+d.len[n]*RKG[n],0):0;
+    h=`<p class="n">整棟・結構</p><h2>結構配筋（初步）</h2><p class="mi">RC 的樓板、牆、柱、梁裡面的鋼筋，把房子變透明來看。照混凝土結構設計規範的最小鋼筋量和初估排的；穿樓板、穿牆的管線都留了套管，鋼筋閃開、不切斷。號數和間距以建築師或結構技師的計算書為準。</p>${d?`<div class="kf"><div><b>${fmt(kg/1000,1)}<small>t</small></b><span>鋼筋・由模型計算（不含基礎）</span></div><div><b>${fmt(d.vol,0)}<small>m³</small></b><span>混凝土</span></div></div>`:''}<p class="lb">點一種顏色，只看那一種</p><div class="mlg${sel?' sel':''}">${Object.keys(RCC).map(k=>`<button data-rs="${k}" aria-pressed="${!sel||sel===k}"><i style="background:#${RCC[k][0].toString(16).padStart(6,'0')}"></i>${RCC[k][1]}</button>`).join('')}</div><p class="dv">灰色半透明的是 RC。4F 的西側牆、前後牆和屋頂是木構造，沒有鋼筋；基礎還沒設計，只畫出伸進基礎的插筋。彎鉤和搭接是示意畫法。</p><div class="quick ch"><button data-fo="mep">機電管線 →</button></div><details class="law"><summary>配筋表</summary><ul>${MRT.map(t=>`<li>${t}</li>`).join('')}${d?`<li>鋼筋數量（由模型計算，含搭接和彎鉤，不含基礎）：${[3,4,5,6].map(n=>`#${n} ${fmt(d.len[n],0)} m`).join('、')}，合計約 ${fmt(kg/1000,1)} t；混凝土約 ${fmt(d.vol,0)} m³</li>`:''}</ul></details><details class="law"><summary>照哪些規定、還缺什麼</summary><ul>${MRL.map(t=>`<li>${t}</li>`).join('')}</ul></details><div class="nav"><button data-fo="">← 回到整棟</button><span class="hint">${matchMedia("(pointer:coarse)").matches?"單指旋轉、雙指縮放":"可拖動旋轉、滾輪縮放"}</span></div>`;
+    tags=FOC.rc.tags.filter((q,i)=>!mob||[0,2,3,4,6].includes(i)).map(([p,t,c])=>({w:1,p,t:mob&&c?c:t}));$('#card').innerHTML=h;setPins([],tags);bind();return}
+  if((s===0||s===8)&&S.fo==='mep'){const sel=S.mepSys,mob=CMP();h=`<p class="n">整棟・機電與安全設備</p><h2>機電管線與安全設備</h2><p class="mi">五大管線（給水、排水、電力、弱電、瓦斯）加上冷氣、排風和住宅防火設備。大部分藏在牆、樓板和天花裡（露在後陽台、外牆、屋頂的平常就看得到），這裡把房子變透明，看它們怎麼走。</p><p class="lb">點一種顏色，只看那一種</p><div class="mlg${sel?' sel':''}">${Object.keys(MEPC).map(k=>`<button data-ms="${k}" aria-pressed="${!sel||sel===k}"><i style="background:#${MEPC[k][0].toString(16).padStart(6,'0')}"></i>${MEPC[k][1]}</button>`).join('')}</div><p class="dv">西北角的灰色透明方柱是管道間，深色橫片是每層樓板處的防火封堵。牆上的白色小方塊是插座、開關；天花上的紅點是住宅用火災警報器；紅色圓筒是滅火器。管徑為示意，細管有加粗。</p><div class="quick ch"><button data-fo="mepx">基地外怎麼接 →</button><button data-fo="rc">結構配筋 →</button></div><details class="law"><summary>照哪些法規配置</summary><ul>${MLAW.map(t=>`<li>${t}</li>`).join('')}</ul></details><details class="law"><summary>結構怎麼配合</summary><ul>${MSTR.map(t=>`<li>${t}</li>`).join('')}</ul></details><details class="law"><summary>管徑和容量怎麼算的（初估）</summary><ul>${MCALC.map(t=>`<li>${t}</li>`).join('')}</ul></details><div class="nav"><button data-fo="">← 回到整棟</button><span class="hint">${matchMedia("(pointer:coarse)").matches?"單指旋轉、雙指縮放":"可拖動旋轉、滾輪縮放"}</span></div>`;
     tags=FOC.mep.tags.filter((q,i)=>!mob||[0,1,2,3,5,6,8,10].includes(i)).map(([p,t])=>({w:1,p,t}));$('#card').innerHTML=h;setPins([],tags);bind();return}
   if((s===0||s===8)&&S.fo){const f=FOC[S.fo];h=`${locSvg(f)}<p class="n">${FLN[f.k]}・${f.node?'節點大樣':'空間大樣'}</p><h2>${f.n}</h2><p>${f.d}</p>${[[0,'這一層的空間'],[1,'這一層的節點']].map(([nd,tt])=>{const L=Object.keys(FOC).filter(i=>FOC[i].k===f.k&&!!FOC[i].node===!!nd);return L.length?`<p class="lb">${tt}</p><div class="chk sc">${L.map(i=>`<button data-fo="${i}" aria-pressed="${i===S.fo}">${FOC[i].n}</button>`).join('')}</div>`:''}).join('')}<div class="nav"><button data-fo="">← 回到整棟</button><span class="hint">${matchMedia("(pointer:coarse)").matches?"單指旋轉、雙指縮放":"可拖動旋轉、滾輪縮放"}</span></div>`;
     tags=f.tags.map(([p,t])=>({w:1,p,t})).concat(f.dims.map(([a,b,t])=>({dim:1,w:1,p:[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],t})));$('#card').innerHTML=h;setPins([],tags);bind();return}
   if(s===0)h=`<p class="n">BEAI 智慧建築</p><h1>把建築和建材，<br>做成能選、能算的<br class="dk"> 3D 元件</h1><p class="lead">牆、窗、一整棟房子都拆成元件：換材料、算數量、動工前先抓錯，在模型裡一次看懂。</p><div class="ents"><button class="ent" data-go="2"><em>01</em><b>3D 建築</b><span>業主、設計、施工：先在模型裡看懂、估價、抓錯</span><i>→</i></button><button class="ent" id="tov"><em>02</em><b>建材廠商元件</b><span>廠商：把產品做成買家可以直接選的 1:1 元件</span><i>→</i></button><button class="ent" id="toc"><em>03</em><b>廠商合作</b><span>廠商：Revit 參數、碳排、詢價和合作方式</span><i>→</i></button></div><p class="hint">也可以直接點房子的樓層看大樣　<button class="lnk" id="cut">${S.cut?'看外觀':'剖開看室內'}</button>　<button class="lnk" data-fo="mep">看機電管線</button></p>`;
   if(s===0||s===8){const m=CMP(),FL=m?['書房','餐廚','臥室','浴室']:['1F 玄關＋書房','2F 餐廚＋後陽台','3F 臥室・洗衣','4F 浴室＋閣樓'];
     pins=FL.map((t,k)=>({p:[-BX,FP[k].y1,k*H+1.5],t,c:'l',k,fn:()=>showDet(k)})).concat(Object.keys(FOC).filter(i=>!FOC[i].node&&!FOC[i].ov).map(i=>({det:FOC[i].k,p:FOC[i].a,t:FOC[i].n,c:'ok',fn:()=>setFo(i)})),[0,1,2,3].map(k=>{const N=Object.keys(FOC).filter(i=>FOC[i].node&&FOC[i].k===k);return{det:k,p:[BX,FP[k].y1-.6,k*H+2.3],t:'◎ 節點大樣 '+N.length+' 個',c:'ok',fn:()=>setFo(N[0])}}),[
-      {det:2,p:[.3,2.7,Z0+2.2],t:m?'拆這面牆 →':'① 點這面牆：拆開看構件 →',c:'go',fn:()=>go(2)},{det:2,p:[1.95,-4.2,Z0+.9],t:m?'整層估價 →':'② 這一層：數量估價自己算 →',c:'go',fn:()=>go(3)},{det:1,p:[1.9,-1.06,4.4],t:m?'機電管線 →':'③ 整棟機電管線：透視看 →',c:'go',fn:()=>setFo('mep')}])}
+      {det:2,p:[.3,2.7,Z0+2.2],t:m?'拆這面牆 →':'① 點這面牆：拆開看構件 →',c:'go',fn:()=>go(2)},{det:2,p:[1.95,-4.2,Z0+.9],t:m?'整層估價 →':'② 這一層：數量估價自己算 →',c:'go',fn:()=>go(3)},{det:1,p:[1.9,-1.06,4.4],t:m?'機電管線 →':'③ 整棟機電管線：透視看 →',c:'go',fn:()=>setFo('mep')},{det:0,p:[-1.95,-4.35,1.9],t:m?'結構配筋 →':'④ 整棟結構配筋：透視看 →',c:'go',fn:()=>setFo('rc')}])}
   if(s===2){const w=WT[S.wt];h=`${n}<h2>一面牆，拆開是這些構件</h2><p>換一種牆，構件全部跟著換。</p>${seg('data-wt',[['part','輕隔間'],['stone','石材乾掛'],['metal','金屬板'],['tile','磁磚']],S.wt)}<div class="kf"><div><b>NT$ ${fmt(WPRICE[S.wt])}<small>/m²</small></b><span>${w.cnt()}・示範單價</span></div></div><div class="act"><button class="btn ${S.eT?'solid':''}" id="asm">${S.eT?'組合起來':'再拆開看看'}</button></div>`;
     const YA={track:.047,stud:.046,ins:.025,bA:-.056,bB:.056,rc:0,post:.08,rail:.12,stone:.16,frame:.05,metalins:.048,clip:.078,al:.104,mortar:.015,glue:.02,tile:.03};
     const AX={stud:[2.4175,SH-.03],post:[2.2795,SH],frame:[2.455,SH],clip:[2.455,2.0],rail:[SW*.86,2.276],track:[SW*.86,SH],rc:[SW*.86,SH+.1]};YA.rc=-.1;
@@ -1305,6 +1482,7 @@ function bind(){
   $$('[data-wt]').forEach(b=>b.onclick=()=>{S.wt=b.dataset.wt;S.eT=1;S.e=1;S.done.add(2);render()});
   $$('#card [data-fo]').forEach(b=>b.onclick=()=>setFo(b.dataset.fo));
   $$('[data-ms]').forEach(b=>b.onclick=()=>{S.mepSys=S.mepSys===b.dataset.ms?null:b.dataset.ms;mepIso();card()});
+  $$('[data-rs]').forEach(b=>b.onclick=()=>{S.rcSys=S.rcSys===b.dataset.rs?null:b.dataset.rs;rcIso();card()});
   const ct=$('#cut');if(ct)ct.onclick=()=>{S.cut=!S.cut;render()};
   const a=$('#asm');if(a)a.onclick=()=>{S.eT=S.eT?0:1;S.done.add(2);render()};
   const pu=$('#put');if(pu)pu.onclick=()=>{S.placed=true;S.placeT=1;S.place=0;S.done.add(3);render()};
@@ -1335,7 +1513,7 @@ const MENU=[['參數化元件',[[2,'一面牆的構件'],[3,'整層套用與估�
 function menu(open){const m=$('#menu'),b=$('#mbtn');m.hidden=!open;b.setAttribute('aria-expanded',open);if(!open)return;
   m.innerHTML=`<h3>章節一・3D 建築</h3>`+MENU.map(([g,L])=>`<h3>${g}</h3>${L.map(([k,t])=>`<button class="it" data-mgo="${k}">${t}<small>${fi(k)} ／ 4</small></button>`).join('')}`).join('')+
    `<details><summary>大樣索引（空間 ${Object.keys(FOC).filter(i=>!FOC[i].node&&!FOC[i].ov).length}・節點 ${Object.keys(FOC).filter(i=>FOC[i].node).length}）</summary>${FLN.map((n,k)=>`<p>${n}</p><div class="chk">${Object.keys(FOC).filter(i=>FOC[i].k===k).map(i=>`<button data-mfo="${i}">${FOC[i].node?'◎ ':''}${FOC[i].n}</button>`).join('')}</div>`).join('')}</details>`+
-   `<button class="it" data-mfo="mep">整棟機電管線與安全設備<small>五大管線</small></button>`+
+   `<button class="it" data-mfo="mep">整棟機電管線與安全設備<small>五大管線</small></button><button class="it" data-mfo="rc">整棟結構配筋<small>初步</small></button>`+
    `<h3>章節二・建材廠商元件</h3>${['一樘窗就是一件商品','買家自己選','放進設計裡','廠商得到什麼'].map((t,i)=>`<button class="it" data-vmgo="${i}">${t}<small>${i+1} ／ 4</small></button>`).join('')}<h3>章節三・廠商合作</h3>${['放進 Revit','每個尺寸的碳排','一按就是詢價','怎麼合作'].map((t,i)=>`<button class="it" data-vmgo="${i+4}">${t}<small>${i+1} ／ 4</small></button>`).join('')}<h3>更多</h3><a class="it" href="${DEMO}">完整 3D 示範網站<small>→</small></a><button class="it" data-mgo="0">從頭玩一次<small>導覽</small></button><button class="it" data-mgo="8">我們做什麼（總結）<small></small></button><div class="it" style="color:var(--mute)">聯絡方式準備中</div>`;
   $$('[data-mfo]').forEach(x=>x.onclick=()=>{menu(false);if(S.step!==0)go(0);setFo(x.dataset.mfo)});
   $$('[data-vmgo]').forEach(x=>x.onclick=()=>{menu(false);goV(+x.dataset.vmgo)});
